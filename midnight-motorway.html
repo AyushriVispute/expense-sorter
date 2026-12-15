@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Midnight Motorway: Road to the Thirteenth Chime</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root {
+      --night: #101521;
+      --panel: #192234;
+      --line: #34445d;
+      --gold: #f7d889;
+      --peach: #f3a98b;
+      --ink: #f5f2ea;
+      --muted: #b8c2d2;
+      --road: #303641;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 18px;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: Arial, sans-serif;
+      background:
+        radial-gradient(circle at 50% 0%, #38425a 0, transparent 42%),
+        var(--night);
+    }
+
+    main { width: min(100%, 1000px); margin: auto; }
+
+    h1 {
+      margin: 4px 0 6px;
+      text-align: center;
+      color: var(--gold);
+      font-size: clamp(1.65rem, 4vw, 2.7rem);
+    }
+
+    .intro {
+      margin: 0 auto 16px;
+      max-width: 760px;
+      text-align: center;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(250px, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .panel {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #192234eF;
+      box-shadow: 0 12px 35px #0004;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 2px solid #62708a;
+      border-radius: 12px;
+      background: #171b24;
+      touch-action: none;
+    }
+
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 10px 0;
+      text-align: center;
+    }
+
+    .stat {
+      padding: 9px 5px;
+      border-radius: 10px;
+      background: #101827;
+      color: var(--muted);
+      font-size: .88rem;
+    }
+
+    .stat strong {
+      display: block;
+      margin-top: 3px;
+      color: var(--gold);
+      font-size: 1.1rem;
+    }
+
+    button, select {
+      padding: 11px 13px;
+      border: 1px solid #61708a;
+      border-radius: 10px;
+      color: var(--ink);
+      background: #29364d;
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:hover { filter: brightness(1.15); }
+    button.primary { color: #241c18; background: var(--peach); border-color: var(--peach); }
+    button:disabled { cursor: not-allowed; opacity: .5; }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 10px;
+    }
+
+    .controls button { min-width: 92px; }
+
+    select { width: 100%; margin: 7px 0 10px; }
+
+    h2 {
+      margin: 2px 0 10px;
+      color: var(--gold);
+      font-size: 1.15rem;
+    }
+
+    .story {
+      min-height: 112px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #101827;
+      color: #e7e4df;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+
+    .clues {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .clues li {
+      padding: 9px 10px;
+      border: 1px solid #4c5b73;
+      border-radius: 9px;
+      color: var(--muted);
+      background: #111a29;
+      line-height: 1.4;
+    }
+
+    .clues li.found {
+      border-color: #b9a466;
+      color: #fff1bd;
+    }
+
+    .small { color: var(--muted); font-size: .88rem; line-height: 1.5; }
+
+    @media (max-width: 760px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Midnight Motorway</h1>
+  <p class="intro">
+    <strong>Road to the Thirteenth Chime</strong> — race through the night,
+    collect clues, and discover why the abandoned clock tower rang one extra time.
+  </p>
+
+  <div class="layout">
+    <section class="panel">
+      <label for="carSelect">Choose your car</label>
+      <select id="carSelect">
+        <option value="Mercedes">Mercedes Starliner — steady handling</option>
+        <option value="BMW">BMW Nightbolt — quick acceleration</option>
+        <option value="Porsche">Porsche Comet — sharp steering</option>
+        <option value="Beetle">Beetle Moonbug — nimble and cheerful</option>
+        <option value="McLaren">McLaren Shadow — built for speed</option>
+        <option value="Rally">Rally Fox — ready for rough roads</option>
+      </select>
+
+      <div class="hud">
+        <div class="stat">Distance<strong id="distance">0</strong></div>
+        <div class="stat">Clues<strong id="clueCount">0 / 5</strong></div>
+        <div class="stat">Best<strong id="bestScore">0</strong></div>
+      </div>
+
+      <canvas id="game" width="480" height="640" aria-label="Car driving game"></canvas>
+
+      <div class="controls">
+        <button id="leftButton" aria-label="Steer left">⬅ Left</button>
+        <button id="startButton" class="primary">Start drive</button>
+        <button id="rightButton" aria-label="Steer right">Right ➡</button>
+      </div>
+      <div class="controls">
+        <button id="slowButton">Brake</button>
+        <button id="soundButton" class="secondary">Sound: on</button>
+      </div>
+      <p class="small">
+        Use ← and → or A and D to steer. Use ↓ or the Brake button to slow down.
+        On a phone, use the buttons.
+      </p>
+    </section>
+
+    <aside>
+      <section class="panel">
+        <h2>What happened at 12:13?</h2>
+        <div id="story" class="story">
+          At midnight, the Bellweather clock tower rang thirteen times. A mysterious
+          road appeared on your map. Choose a car and start driving to follow it.
+        </div>
+      </section>
+
+      <section class="panel" style="margin-top:16px">
+        <h2>Evidence collected</h2>
+        <ul id="clues" class="clues"></ul>
+      </section>
+
+      <section class="panel" style="margin-top:16px">
+        <h2>How to play</h2>
+        <p class="small">
+          Dodge traffic and glowing road hazards. Mystery markers appear along the
+          road—collect them to reveal the story. Reach 1,300 distance to find the
+          clock tower. Crashes end the drive, but your clues remain for the next try.
+        </p>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<script>
+  const canvas = document.querySelector("#game");
+  const ctx = canvas.getContext("2d");
+  const storyBox = document.querySelector("#story");
+  const cluesBox = document.querySelector("#clues");
+  const distanceText = document.querySelector("#distance");
+  const clueCountText = document.querySelector("#clueCount");
+  const bestText = document.querySelector("#bestScore");
+  const carSelect = document.querySelector("#carSelect");
+
+  const laneX = [115, 240, 365];
+  const carColors = {
+    Mercedes: "#c7d2df",
+    BMW: "#5488d8",
+    Porsche: "#e8cf68",
+    Beetle: "#ef8f69",
+    McLaren: "#f27e47",
+    Rally: "#72bc8a"
+  };
+
+  const clueList = [
+    "A rain-soaked ticket stamped 12:13",
+    "A map with the clock tower crossed out",
+    "A silver key marked with the letter V",
+    "A voice recording: “The treasure is not gold”",
+    "A photograph showing someone inside the clock"
+  ];
+
+  let foundClues = JSON.parse(localStorage.getItem("thirteenthChimeClues") || "[]");
+  let bestScore = Number(localStorage.getItem("midnightMotorwayBest") || 0);
+  let playerLane = 1;
+  let obstacles = [];
+  let clueTokens = [];
+  let distance = 0;
+  let speed = 4;
+  let running = false;
+  let lastTime = 0;
+  let spawnTimer = 0;
+  let clueTimer = 0;
+  let braking = false;
+  let soundOn = true;
+  let roadOffset = 0;
+  let animationId = null;
+
+  const player = { y: 520, color: carColors.Mercedes };
+
+  function updateHUD() {
+    distanceText.textContent = Math.floor(distance);
+    clueCountText.textContent = `${foundClues.length} / ${clueList.length}`;
+    bestText.textContent = bestScore;
+    renderClues();
+  }
+
+  function renderClues() {
+    cluesBox.replaceChildren();
+    clueList.forEach((clue, index) => {
+      const li = document.createElement("li");
+      const found = foundClues.includes(index);
+      li.className = found ? "found" : "";
+      li.textContent = found ? "🔎 " + clue : `🔒 Evidence ${index + 1}: undiscovered`;
+      cluesBox.appendChild(li);
+    });
+  }
+
+  function drawRoad() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#131a24";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Night sky and distant lights
+    for (let i = 0; i < 22; i++) {
+      const x = (i * 83 + 25) % canvas.width;
+      const y = (i * 137 + roadOffset * 0.25) % 270;
+      ctx.fillStyle = i % 3 === 0 ? "#f7d889" : "#a9bddc";
+      ctx.globalAlpha = 0.4 + (i % 4) * 0.12;
+      ctx.fillRect(x, y, 2, 2);
+    }
+    ctx.globalAlpha = 1;
+
+    // Road
+    ctx.fillStyle = "#303641";
+    ctx.fillRect(48, 0, 384, canvas.height);
+
+    // Road shoulders
+    ctx.fillStyle = "#d4b16a";
+    ctx.fillRect(44, 0, 4, canvas.height);
+    ctx.fillRect(432, 0, 4, canvas.height);
+
+    // Dashed lane lines
+    ctx.strokeStyle = "#ece6d6";
+    ctx.lineWidth = 4;
+    ctx.setLineDash([34, 28]);
+    ctx.lineDashOffset = roadOffset;
+    ctx.beginPath();
+    ctx.moveTo(176, 0); ctx.lineTo(176, canvas.height);
+    ctx.moveTo(304, 0); ctx.lineTo(304, canvas.height);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Milestone signs
+    ctx.fillStyle = "#f7d889";
+    ctx.font = "bold 15px Arial";
+    if (distance < 400) ctx.fillText("BELLWEATHER ROAD", 155, 35);
+    else if (distance < 850) ctx.fillText("OLD TUNNEL", 185, 35);
+    else ctx.fillText("CLOCK TOWER EXIT", 160, 35);
+  }
+
+  function drawCar(x, y, color, label, isPlayer = false) {
+    ctx.save();
+    ctx.translate(x, y);
+
+    // Car shadow
+    ctx.fillStyle = "#0008";
+    ctx.beginPath();
+    ctx.ellipse(0, 4, 34, 45, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Wheels
+    ctx.fillStyle = "#111";
+    ctx.fillRect(-29, -27, 8, 20);
+    ctx.fillRect(21, -27, 8, 20);
+    ctx.fillRect(-29, 12, 8, 20);
+    ctx.fillRect(21, 12, 8, 20);
+
+    // Body
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(-20, -39);
+    ctx.quadraticCurveTo(0, -47, 20, -39);
+    ctx.lineTo(27, 22);
+    ctx.quadraticCurveTo(0, 40, -27, 22);
+    ctx.closePath();
+    ctx.fill();
+
+    // Windows
+    ctx.fillStyle = "#b9d7e6";
+    ctx.beginPath();
+    ctx.moveTo(-14, -25); ctx.lineTo(14, -25);
+    ctx.lineTo(18, -5); ctx.lineTo(-18, -5);
+    ctx.closePath(); ctx.fill();
+
+    ctx.fillStyle = "#8fb3c9";
+    ctx.fillRect(-17, 2, 34, 12);
+
+    // Lights
+    ctx.fillStyle = isPlayer ? "#fff5c0" : "#ff5757";
+    ctx.fillRect(-21, -36, 9, 4);
+    ctx.fillRect(12, -36, 9, 4);
+    ctx.fillStyle = "#ff4f57";
+    ctx.fillRect(-21, 28, 8, 4);
+    ctx.fillRect(13, 28, 8, 4);
+
+    if (isPlayer) {
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold 9px Arial";
+      ctx.textAlign = "center";
+      ctx.fillText(label.toUpperCase(), 0, 8);
+    }
+    ctx.restore();
+  }
+
+  function drawObstacle(item) {
+    if (item.type === "clue") {
+      ctx.save();
+      ctx.translate(laneX[item.lane], item.y);
+      ctx.rotate(Math.sin(item.y / 20) * 0.15);
+      ctx.fillStyle = "#f7d889";
+      ctx.beginPath();
+      ctx.arc(0, 0, 17, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#40364a";
+      ctx.font = "bold 18px Arial";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("?", 0, 1);
+      ctx.restore();
+      return;
+    }
+
+    if (item.type === "oil") {
+      ctx.fillStyle = "#14151b";
+      ctx.beginPath();
+      ctx.ellipse(laneX[item.lane], item.y, 30, 17, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#6a567d";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      return;
+    }
+
+    const trafficColors = ["#70a8dc", "#be7cba", "#80b78a", "#d18e66"];
+    drawCar(laneX[item.lane], item.y, trafficColors[item.color], "traffic");
+  }
+
+  function draw() {
+    drawRoad();
+    obstacles.forEach(drawObstacle);
+    drawCar(laneX[playerLane], player.y, player.color, carSelect.value, true);
+  }
+
+  function speak(text) {
+    storyBox.textContent = text;
+    if (soundOn && "speechSynthesis" in window) {
+      speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 0.95;
+      utterance.pitch = 0.9;
+      speechSynthesis.speak(utterance);
+    }
+  }
+
+  function collectClue() {
+    const available = clueList.map((_, i) => i).filter(i => !foundClues.includes(i));
+    if (!available.length) return;
+
+    const index = available[0];
+    foundClues.push(index);
+    localStorage.setItem("thirteenthChimeClues", JSON.stringify(foundClues));
+    updateHUD();
+
+    const reveals = [
+      "The ticket is damp, though it has not rained in years. Its destination reads: PLATFORM 13.",
+      "The map shows no road to the tower. Someone has drawn the route over a photograph.",
+      "The silver key is warm. The letter V has been scratched in from the inside.",
+      "The recording crackles: “If you hear the thirteenth chime, do not look at the clock.”",
+      "In the photograph, the person inside the clock is holding a sign: “You are early.”"
+    ];
+
+    speak("Evidence found. " + reveals[index]);
+  }
+
+  function move(direction) {
+    if (!running) return;
+    playerLane = Math.max(0, Math.min(2, playerLane + direction));
+  }
+
+  function finish(message) {
+    running = false;
+    if (animationId) cancelAnimationFrame(animationId);
+    if (distance > bestScore) {
+      bestScore = Math.floor(distance);
+      localStorage.setItem("midnightMotorwayBest", String(bestScore));
+    }
+    updateHUD();
+    speak(message + ` Your distance was ${Math.floor(distance)}.`);
+    document.querySelector("#startButton").textContent = "Drive again";
+  }
+
+  function loop(time) {
+    if (!running) return;
+    const delta = Math.min(time - (lastTime || time), 40);
+    lastTime = time;
+
+    const actualSpeed = braking ? 2.1 : speed;
+    distance += delta * actualSpeed / 1000;
+    roadOffset = (roadOffset + delta * actualSpeed * 0.07) % 62;
+    spawnTimer += delta;
+    clueTimer += delta;
+
+    if (spawnTimer > Math.max(430, 1000 - distance * 0.18)) {
+      obstacles.push({
+        lane: Math.floor(Math.random() * 3),
+        y: -55,
+        type: Math.random() < 0.15 ? "oil" : "car",
+        color: Math.floor(Math.random() * 4)
+      });
+      spawnTimer = 0;
+    }
+
+    if (clueTimer > 2600 && foundClues.length < clueList.length) {
+      const lane = Math.floor(Math.random() * 3);
+      obstacles.push({ lane, y: -35, type: "clue" });
+      clueTimer = 0;
+    }
+
+    for (const item of obstacles) item.y += actualSpeed * (delta / 16.7);
+
+    for (const item of obstacles) {
+      if (item.done) continue;
+      const sameLane = item.lane === playerLane;
+      const close = Math.abs(item.y - player.y) < (item.type === "clue" ? 38 : 47);
+      if (sameLane && close) {
+        item.done = true;
+        if (item.type === "clue") {
+          collectClue();
+        } else {
+          finish("Crash! The road vanishes into fog. Your clues are safe, detective.");
+          break;
+        }
+      }
+    }
+
+    obstacles = obstacles.filter(item => item.y < 700 && !item.done);
+
+    if (distance >= 1300 && running) {
+      if (foundClues.length >= 3) {
+        finish("You reach the clock tower. It rings thirteen times. Behind its face is a door—and someone inside whispers your name. The mystery continues.");
+      } else {
+        finish("The clock tower appears through the fog, but its gate is locked. Find at least three clues and drive again to uncover the route.");
+      }
+      return;
+    }
+
+    if (Math.floor(distance) % 10 === 0) updateHUD();
+    draw();
+    animationId = requestAnimationFrame(loop);
+  }
+
+  function startGame() {
+    obstacles = [];
+    distance = 0;
+    playerLane = 1;
+    speed = 4 + Math.min(foundClues.length * 0.12, 0.6);
+    spawnTimer = 0;
+    clueTimer = 0;
+    lastTime = 0;
+    braking = false;
+    player.color = carColors[carSelect.value];
+    running = true;
+    storyBox.textContent = "The engine turns over. A radio crackles: “Driver, if the clock strikes thirteen, take the road that isn’t on the map.”";
+    if (soundOn && "speechSynthesis" in window) {
+      speechSynthesis.cancel();
+      speechSynthesis.speak(new SpeechSynthesisUtterance(storyBox.textContent));
+    }
+    document.querySelector("#startButton").textContent = "Driving…";
+    draw();
+    animationId = requestAnimationFrame(loop);
+  }
+
+  document.querySelector("#startButton").addEventListener("click", () => {
+    if (!running) startGame();
+  });
+
+  document.querySelector("#leftButton").addEventListener("click", () => move(-1));
+  document.querySelector("#rightButton").addEventListener("click", () => move(1));
+
+  const slowButton = document.querySelector("#slowButton");
+  slowButton.addEventListener("pointerdown", () => braking = true);
+  ["pointerup", "pointerleave", "pointercancel"].forEach(eventName =>
+    slowButton.addEventListener(eventName, () => braking = false)
+  );
+
+  document.querySelector("#soundButton").addEventListener("click", event => {
+    soundOn = !soundOn;
+    event.currentTarget.textContent = soundOn ? "Sound: on" : "Sound: off";
+    if (!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  });
+
+  carSelect.addEventListener("change", () => {
+    player.color = carColors[carSelect.value];
+    draw();
+  });
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "ArrowLeft" || event.key.toLowerCase() === "a") move(-1);
+    if (event.key === "ArrowRight" || event.key.toLowerCase() === "d") move(1);
+    if (event.key === "ArrowDown") braking = true;
+  });
+
+  document.addEventListener("keyup", event => {
+    if (event.key === "ArrowDown") braking = false;
+  });
+
+  updateHUD();
+  draw();
+</script>
+</body>
+</html>
