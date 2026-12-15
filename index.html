@@ -3,7 +3,240 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Expense Sorter</title><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Expense Sorter</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 48px 20px;
+      background: #f3f6fb;
+      color: #1f2937;
+      font-family: Arial, sans-serif;
+    }
+
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 28px;
+      padding: 30px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: white;
+      box-shadow: 0 12px 28px #4f46e533;
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 2rem;
+    }
+
+    header p {
+      margin: 0;
+      color: #e9e7ff;
+      line-height: 1.5;
+    }
+
+    section {
+      margin-top: 20px;
+      padding: 24px;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      background: white;
+      box-shadow: 0 5px 18px #1f29370a;
+    }
+
+    h2 {
+      margin: 0 0 18px;
+      font-size: 1.25rem;
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: 1fr 160px auto;
+      gap: 10px;
+    }
+
+    input, button {
+      min-height: 48px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font: inherit;
+    }
+
+    input {
+      width: 100%;
+      border: 1px solid #d1d5db;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px #6366f122;
+    }
+
+    button {
+      border: 0;
+      background: #4f46e5;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover { background: #4338ca; }
+
+    ul {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    li {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px;
+      border-radius: 10px;
+      background: #f8fafc;
+      line-height: 1.4;
+    }
+
+    .category {
+      color: #5b50d6;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    .total {
+      background: #f1f0ff;
+      font-weight: bold;
+    }
+
+    .empty {
+      color: #6b7280;
+      background: transparent;
+      padding-left: 0;
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 24px 14px; }
+      header, section { padding: 20px; }
+      form { grid-template-columns: 1fr; }
+      li { align-items: flex-start; flex-direction: column; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Expense Sorter</h1>
+      <p>Add an expense to see its category and track your spending.</p>
+    </header>
+
+    <section>
+      <h2>Add an expense</h2>
+      <form id="expense-form">
+        <input id="description" type="text" placeholder="What did you buy?" required>
+        <input id="amount" type="number" placeholder="Amount (₹)" min="0.01" step="0.01" required>
+        <button type="submit">Add expense</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Expenses</h2>
+      <ul id="expense-list">
+        <li class="empty">Your expenses will appear here.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Category totals</h2>
+      <ul id="totals-list">
+        <li class="empty">Your totals will appear here.</li>
+      </ul>
+    </section>
+  </main>
+
+  <script>
+    const keywords = {
+      Groceries: ["market", "grocery", "supermarket", "banana", "apple", "food"],
+      Transport: ["metro", "bus", "taxi", "fuel"],
+      Entertainment: ["movie", "cinema", "concert"],
+      Health: ["medicine", "medicines", "pharmacy", "doctor"]
+    };
+
+    const expenses = [];
+
+    document.getElementById("expense-form").addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      const description = document.getElementById("description").value.trim();
+      const amount = Number(document.getElementById("amount").value);
+      const text = description.toLowerCase();
+
+      let category = "Other";
+      for (const [name, words] of Object.entries(keywords)) {
+        if (words.some(word => text.includes(word))) {
+          category = name;
+          break;
+        }
+      }
+
+      expenses.push({ description, amount, category });
+      render();
+      this.reset();
+      document.getElementById("description").focus();
+    });
+
+    function render() {
+      const expenseList = document.getElementById("expense-list");
+      const totalsList = document.getElementById("totals-list");
+      const totals = {};
+
+      expenseList.innerHTML = "";
+      totalsList.innerHTML = "";
+
+      for (const expense of expenses) {
+        const item = document.createElement("li");
+        const name = document.createElement("span");
+        const detail = document.createElement("span");
+
+        name.textContent = `${expense.description} · ₹${expense.amount.toFixed(2)}`;
+        detail.textContent = expense.category;
+        detail.className = "category";
+        item.append(name, detail);
+        expenseList.appendChild(item);
+
+        totals[expense.category] = (totals[expense.category] || 0) + expense.amount;
+      }
+
+      if (expenses.length === 0) {
+        expenseList.innerHTML = '<li class="empty">Your expenses will appear here.</li>';
+        totalsList.innerHTML = '<li class="empty">Your totals will appear here.</li>';
+        return;
+      }
+
+      for (const [category, total] of Object.entries(totals)) {
+        const item = document.createElement("li");
+        item.className = "total";
+        item.textContent = `${category} · ₹${total.toFixed(2)}`;
+        totalsList.appendChild(item);
+      }
+    }
+  </script>
+</body>
+</html>
   <style>
     body { font-family: Arial, sans-serif; max-width: 650px; margin: 40px auto; padding: 0 16px; }
     input, button { padding: 10px; margin: 4px 2px; }
