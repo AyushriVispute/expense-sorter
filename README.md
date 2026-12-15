@@ -1,16 +1,23 @@
 # Expense Sorter
 
-A beginner friendly Python project that groups expenses into categories and calculates the total spent in each category.
+A simple project for sorting expenses into categories and calculating totals.
 
-## How to run
+## Try the website
 
-1. Install Python.
-2. Download or clone this repository.
-3. Open PowerShell in the project folder.
-4. Run:
+[Open the Expense Sorter website](https://ayushrivispute.github.io/expense-sorter/)
 
-   `py expense_sorter.py`
+Enter an expense description and amount. The website assigns a category based on keywords and updates the category totals. Expenses are kept in the browser while the page is open; refreshing the page clears them.
 
-## Example
+## Categories
 
-The program sorts expenses such as “Market,” “Metro card,” and “Movie ticket” into Groceries, Transport, and Entertainment.
+- **Groceries:** market, grocery, supermarket
+- **Transport:** metro, bus, taxi, fuel
+- **Entertainment:** movie, cinema, concert
+- **Other:** descriptions that don’t match those keywords
+
+## Run the Python version
+
+Install Python, download this repository, open a terminal in the project folder, and run:
+
+```bash
+py expense_sorter.py
