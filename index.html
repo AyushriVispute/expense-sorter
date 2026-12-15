@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Expense Sorter</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 650px; margin: 40px auto; padding: 0 16px; }
+    input, button { padding: 10px; margin: 4px 2px; }
+    input[type="text"] { width: 45%; }
+    input[type="number"] { width: 25%; }
+    button { cursor: pointer; }
+    li { margin: 10px 0; }
+  </style>
+</head>
+<body>
+  <h1>Expense Sorter</h1>
+  <p>Enter an expense to sort it into a category.</p>
+
+  <form id="expense-form">
+    <input id="description" type="text" placeholder="What did you buy?" required>
+    <input id="amount" type="number" placeholder="Amount (₹)" min="0.01" step="0.01" required>
+    <button type="submit">Add expense</button>
+  </form>
+
+  <h2>Expenses</h2>
+  <ul id="expense-list"></ul>
+
+  <h2>Totals</h2>
+  <ul id="totals-list"></ul>
+
+  <script>
+    const keywords = {
+      Groceries: ["market", "grocery", "supermarket"],
+      Transport: ["metro", "bus", "taxi", "fuel"],
+      Entertainment: ["movie", "cinema", "concert"]
+    };
+
+    const expenses = [];
+
+    document.getElementById("expense-form").addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      const description = document.getElementById("description").value.trim();
+      const amount = Number(document.getElementById("amount").value);
+      const text = description.toLowerCase();
+
+      let category = "Other";
+      for (const [name, words] of Object.entries(keywords)) {
+        if (words.some(word => text.includes(word))) {
+          category = name;
+          break;
+        }
+      }
+
+      expenses.push({ description, amount, category });
+      showExpenses();
+      this.reset();
+    });
+
+    function showExpenses() {
+      const expenseList = document.getElementById("expense-list");
+      const totalsList = document.getElementById("totals-list");
+      const totals = {};
+
+      expenseList.innerHTML = "";
+      totalsList.innerHTML = "";
+
+      for (const expense of expenses) {
+        const item = document.createElement("li");
+        item.textContent =
+          `${expense.description}: ₹${expense.amount.toFixed(2)} — ${expense.category}`;
+        expenseList.appendChild(item);
+
+        totals[expense.category] = (totals[expense.category] || 0) + expense.amount;
+      }
+
+      for (const [category, total] of Object.entries(totals)) {
+        const item = document.createElement("li");
+        item.textContent = `${category}: ₹${total.toFixed(2)}`;
+        totalsList.appendChild(item);
+      }
+    }
+  </script>
+</body>
+</html>
