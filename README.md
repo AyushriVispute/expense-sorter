@@ -1,6 +1,6 @@
 # Supplier Price Watch
 
-Turn supplier bills into a simple purchasing dashboard. Add a bill photo, review the suggested line items, then track spending by category and supplier and compare item prices over time.
+A purchasing dashboard prototype for recording supplier bills, tracking spending, and comparing product prices.
 
 ## Open the website
 
@@ -9,17 +9,15 @@ Turn supplier bills into a simple purchasing dashboard. Add a bill photo, review
 ## How to use it
 
 1. Enter the supplier name and bill date.
-2. Choose a clear photo of the bill and select **Scan bill photo**.
-3. Check and correct every suggested product, quantity, unit, category, and line total. You can also enter items manually.
-4. Select **Save bill**. The monthly summary, category chart, supplier chart, and price comparison update from the saved line items.
+2. Choose a bill photo and select **Scan bill photo** to display the OCR text.
+3. The app does not convert OCR guesses into line items. For accuracy, enter each product, quantity, unit, category, and line total manually, checking the printed receipt.
+4. Select **Save bill** to update monthly totals, category and supplier charts, and price comparisons.
 
-The price watch compares repeated product names by normalized unit (for example, grams and kilograms). For a useful comparison, use consistent product names, quantities, and units across bills.
+Use consistent product names and units across bills for useful price comparisons.
 
 ## Data and limitations
 
-This is a prototype for one shop using one browser. Saved bills are stored in that browser on that device; they do not sync to other devices or staff. Bill photos are processed in your browser and are not saved by the app. Scanning needs an internet connection to load the OCR library. OCR and automatic categories can be wrong, so review the extracted lines before saving. The scanner works best with clear, well-lit English bills; unclear lines can be entered manually.
-
-This is not yet an accounting or multi-user supplier management system.
+This prototype is for one shop using one browser. Bills are stored on that device and do not sync to other users or devices. Bill photos are read in the browser and are not saved. Scanning requires an internet connection to load the OCR library. OCR text may be wrong, especially for long, small-print receipts; always check the printed bill. This is not an accounting or multi-user supplier system.
 
 ## Python example
 
